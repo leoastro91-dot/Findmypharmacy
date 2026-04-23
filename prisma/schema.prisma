@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum SearchType {
+  ZIP
+  GEOLOCATION
+}
+
+enum SearchMode {
+  zip
+  coords
+}
+
+enum DefaultSortOrder {
+  score_desc
+  distance_asc
+}
+
+enum TieBreakerRule {
+  distance_then_quality
+  quality_then_distance
+}
+
+enum EmbeddedMapBehavior {
+  enabled
+  disabled
+  lazy
+}
+
+model UserSearch {
+  id             String   @id @default(cuid())
+  searchType     SearchType
+  zipCode        String?
+  latitude       Float?
+  longitude      Float?
+  resultCount    Int      @default(0)
+  createdAt      DateTime @default(now())
+}
+
+model Pharmacy {
+  id                 String              @id
+  name               String
+  normalizedName     String
+  addressLine1       String
+  city               String
+  state              String
+  zipCode            String
+  phone              String?
+  hours              String?
+  website            String?
+  sourceReference    String
+  sourceDocumentUrl  String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  location           PharmacyLocation?
+  sponsoredPlacement SponsoredPlacement?
+}
+
+model PharmacyLocation {
+  id          String   @id @default(cuid())
+  pharmacyId  String   @unique
+  latitude    Float
+  longitude   Float
+  createdAt   DateTime @default(now())
+  pharmacy    Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+}
+
+model SponsoredPlacement {
+  id             String   @id @default(cuid())
+  pharmacyId     String   @unique
+  priorityScore  Float    @default(0.0)
+  active         Boolean  @default(false)
+  updatedBy      String?
+  updatedAt      DateTime @updatedAt
+  pharmacy       Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+}
+
+model RankingConfig {
+  id                      String   @id
+  distanceWeight          Float    @default(0.6)
+  sponsorPriorityWeight   Float    @default(0.25)
+  dataQualityWeight       Float    @default(0.15)
+  sponsorInfluenceRadius  Float    @default(15)
+  updatedBy               String?
+  updatedAt               DateTime @updatedAt
+}
+
+model PlatformSettings {
+  id                         String              @id
+  defaultSearchRadiusMiles   Float               @default(25)
+  maxResults                 Int                 @default(20)
+  enabledSearchTypes         SearchMode[]        @default([zip, coords])
+  maxDistanceMiles           Float               @default(50)
+  defaultSortOrder           DefaultSortOrder    @default(score_desc)
+  distanceWeight             Float               @default(0.6)
+  sponsorPriorityWeight      Float               @default(0.25)
+  dataQualityWeight          Float               @default(0.15)
+  sponsorInfluenceRadius     Float               @default(15)
+  sponsoredEnabled           Boolean             @default(true)
+  tieBreakerRule             TieBreakerRule      @default(distance_then_quality)
+  showPhone                  Boolean             @default(true)
+  showHours                  Boolean             @default(true)
+  showSource                 Boolean             @default(true)
+  showSponsoredBadge         Boolean             @default(true)
+  embeddedMapBehavior        EmbeddedMapBehavior @default(enabled)
+  enforceUsGeoValidation     Boolean             @default(true)
+  defaultLanguage            String              @default("en")
+  enabledLanguages           String[]            @default(["en", "es", "fr", "pt"])
+  integrationParams          Json?
+  updatedBy                  String?
+  updatedAt                  DateTime            @updatedAt
+}
+
+model SearchResultCache {
+  id             String   @id @default(cuid())
+  cacheKey       String   @unique
+  payload        Json
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actor      String
+  action     String
+  entityType String
+  entityId   String?
+  payload    Json?
+  createdAt  DateTime @default(now())
+}
+
+model LanguagePreference {
+  id         String   @id @default(cuid())
+  userKey    String   @unique
+  language   String
+  updatedAt  DateTime @updatedAt
+}
+
+model IntegrationConfig {
+  id                    String   @id
+  integrationName       String   @unique
+  enabled               Boolean  @default(false)
+  endpointUrl           String?
+  authMode              String?
+  metadata              Json?
+  updatedAt             DateTime @updatedAt
+}
+
+model ExternalSyncLog {
+  id                    String   @id @default(cuid())
+  integrationName       String
+  syncType              String
+  status                String
+  details               Json?
+  createdAt             DateTime @default(now())
+}
+
+model MedicationRecord {
+  id                    String   @id @default(cuid())
+  drugId                String   @unique
+  setId                 String?
+  ndcCode               String?
+  genericName           String?
+  brandName             String?
+  activeIngredients     Json?
+  dosageForm            String?
+  route                 String?
+  warnings              String?
+  indications           String?
+  dosageAdministration  String?
+  description           String?
+  sourceReference       String?
+  sourceDocumentUrl     String?
+  updatedAt             DateTime @updatedAt
+}
+
+model DoctorRecord {
+  id                String   @id @default(cuid())
+  providerId        String   @unique
+  npi               String?
+  fullName          String?
+  specialty         String?
+  practiceAddress   String?
+  city              String?
+  state             String?
+  zipCode           String?
+  phone             String?
+  sourceReference   String?
+  updatedAt         DateTime @updatedAt
+}
