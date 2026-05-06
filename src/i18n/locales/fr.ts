@@ -19,7 +19,9 @@
       'Commencez par code ZIP ou géolocalisation. FindMyPharmacy classe par proximité, qualité et priorité sponsorisée transparente.',
     cta: 'Commencer la recherche',
     phase2: 'Module médicaments bientôt disponible',
-    phase3: 'Module médecins bientôt disponible'
+    phase3: 'Recherchez des médecins enregistrés par code ZIP ou nom avec des données publiques.',
+    doctorsReady: 'Disponible',
+    doctorsCta: 'Ouvrir le module'
   },
   search: {
     zipLabel: 'Code ZIP',
@@ -29,6 +31,7 @@
     geolocationLoading: 'Localisation en cours...',
     noResults: 'Aucune pharmacie trouvée pour cette recherche.',
     invalidZip: 'Veuillez saisir un code ZIP américain valide.',
+    zipNotFound: 'Nous n\'avons pas pu trouver de données pour ce code ZIP pour le moment.',
     geoError:
       'Impossible d’accéder à votre position. Utilisez la recherche manuelle par ZIP.',
     searchTypeDisabled: 'Ce mode de recherche est désactivé dans les paramètres de la plateforme.',
@@ -48,7 +51,8 @@
     distance: 'Distance',
     distanceUnit: 'mi',
     source: 'Source des données',
-    fallbackTip: 'Si la géolocalisation échoue, utilisez la recherche ZIP.'
+    fallbackTip: 'Si la géolocalisation échoue, utilisez la recherche ZIP.',
+    mapAlt: 'Carte avec marqueurs de pharmacies'
   },
   pharmacyDetail: {
     title: 'Détails de la pharmacie',
@@ -127,7 +131,29 @@
     authApiKey: 'API Key',
     authToken: 'Token'
   },
-  future: {
+  doctors: {
+    title: 'Rechercher des médecins inscrits',
+    subtitle: 'Recherchez des médecins par code postal ou nom avec les données publiques NPPES.',
+    apiKeyLabel: 'Clé API',
+    modeZip: 'Par code postal',
+    modeName: 'Par nom',
+    zipLabel: 'Code postal',
+    zipPlaceholder: 'Saisissez un code postal US',
+    radiusLabel: 'Rayon (miles)',
+    nameLabel: 'Nom du médecin',
+    namePlaceholder: 'Exemple: John Smith',
+    optionalZipLabel: 'Code postal (optionnel)',
+    search: 'Rechercher des médecins',
+    searching: 'Recherche de médecins...',
+    empty: 'Aucun médecin trouvé pour cette recherche.',
+    source: 'Source',
+    distance: 'Distance',
+    distanceUnit: 'mi',
+    invalidInput: 'Vérifiez les valeurs saisies.',
+    authRequired: 'Une clé API valide est requise pour interroger les connecteurs médecins.',
+    providerError: 'Échec de la requête au fournisseur médecins. Réessayez.',
+    zipcodeNotFound: 'Le code postal n\'a pas pu être géocodé.'
+  },  future: {
     comingSoon: 'Bientôt disponible',
     medicationsDescription:
       'Ce module fournira des informations structurées sur les médicaments aux États-Unis à partir de sources officielles fiables.',
@@ -142,6 +168,13 @@
     no: 'Non'
   }
 } as const;
+
+
+
+
+
+
+
 
 
 

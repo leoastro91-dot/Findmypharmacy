@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 
 import { findPharmaciesService } from '@/application/services/container';
 import { apiError, apiSuccess, withApiHandler } from '@/shared/api/response';
@@ -29,6 +29,10 @@ export const POST = async (request: NextRequest) => {
 
       if (isAppError(error, APP_ERROR_CODES.searchTypeDisabled)) {
         return apiError('Search type is disabled by settings.', 'SEARCH_TYPE_DISABLED', 400, requestId);
+      }
+
+      if (isAppError(error, APP_ERROR_CODES.providerError)) {
+        return apiError('Provider request failed.', 'PROVIDER_ERROR', 502, requestId);
       }
 
       throw error;

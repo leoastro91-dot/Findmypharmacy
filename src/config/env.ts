@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { DEFAULT_SEARCH_RADIUS_MILES, SUPPORTED_LOCALE_VALUES } from '@/config/constants';
 
 const llmProviderSchema = z.enum(['openai', 'gemini', 'none']);
+const pharmacyProviderSchema = z.enum(['google', 'webhook', 'mock']);
 
 const serverEnvSchema = z
   .object({
@@ -11,8 +12,16 @@ const serverEnvSchema = z
     APP_URL: z.string().url(),
     DATABASE_URL: z.string().min(1),
     DIRECT_URL: z.string().min(1),
-    GOOGLE_MAPS_SERVER_API_KEY: z.string().min(1),
+    GOOGLE_MAPS_SERVER_API_KEY: z.string().optional().default(''),
     NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: z.string().min(1),
+    PHARMACY_PROVIDER: pharmacyProviderSchema.default('google'),
+    PHARMACY_WEBHOOK_URL: z.string().url().optional(),
+    PHARMACY_WEBHOOK_API_KEY: z.string().optional(),
+    PHARMACY_WEBHOOK_TIMEOUT_MS: z.coerce.number().int().positive().default(15000),
+    API_KEYS: z.string().min(1).default('demo_connector_key'),
+    NPPES_BASE_URL: z.string().url().default('https://npiregistry.cms.hhs.gov/api/'),
+    NPPES_MAX_RESULTS: z.coerce.number().int().min(1).max(200).default(50),
+    NOMINATIM_CONTACT_EMAIL: z.string().email().default('support@findmypharmacy.local'),
     OPENAI_API_KEY: z.string().min(1),
     GEMINI_API_KEY: z.string().min(1),
     OPENAI_MODEL: z.string().min(1),
@@ -31,9 +40,14 @@ const serverEnvSchema = z
       .map((value) => value.trim())
       .filter((value) => value.length > 0);
 
+    const apiKeys = raw.API_KEYS.split(',')
+      .map((value) => value.trim())
+      .filter((value) => value.length > 0);
+
     return {
       ...raw,
-      SUPPORTED_LOCALES: supportedLocales
+      SUPPORTED_LOCALES: supportedLocales,
+      API_KEYS: apiKeys
     };
   })
   .superRefine((value, context) => {
@@ -56,6 +70,30 @@ const serverEnvSchema = z
         path: ['SUPPORTED_LOCALES']
       });
     }
+
+    if (value.PHARMACY_PROVIDER === 'google' && value.GOOGLE_MAPS_SERVER_API_KEY.length === 0) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'GOOGLE_MAPS_SERVER_API_KEY is required when PHARMACY_PROVIDER=google.',
+        path: ['GOOGLE_MAPS_SERVER_API_KEY']
+      });
+    }
+
+    if (value.PHARMACY_PROVIDER === 'webhook' && !value.PHARMACY_WEBHOOK_URL) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'PHARMACY_WEBHOOK_URL is required when PHARMACY_PROVIDER=webhook.',
+        path: ['PHARMACY_WEBHOOK_URL']
+      });
+    }
+
+    if (value.API_KEYS.length === 0) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'API_KEYS must include at least one key.',
+        path: ['API_KEYS']
+      });
+    }
   });
 
 export const parseServerEnv = (rawEnv: NodeJS.ProcessEnv = process.env) => {
@@ -72,3 +110,4 @@ export const parseServerEnv = (rawEnv: NodeJS.ProcessEnv = process.env) => {
 };
 
 export const env = parseServerEnv();
+

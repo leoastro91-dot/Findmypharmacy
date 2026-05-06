@@ -1,4 +1,4 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 
 import { DEFAULT_MAX_SEARCH_RADIUS_MILES, SUPPORTED_LOCALE_VALUES } from '@/config/constants';
 
@@ -8,6 +8,7 @@ const TIE_BREAKER_RULES = ['distance_then_quality', 'quality_then_distance'] as 
 const MAP_BEHAVIORS = ['enabled', 'disabled', 'lazy'] as const;
 const INTEGRATION_AUTH_MODES = ['none', 'api_key', 'token'] as const;
 const WEIGHT_SUM_TOLERANCE = 0.0001;
+const CONNECTOR_MAX_RADIUS_MILES = 50;
 
 const includesLocale = (enabledLanguages: readonly string[], language: string): boolean => {
   return enabledLanguages.includes(language);
@@ -32,6 +33,8 @@ const radiusMilesSchema = z
   .positive()
   .max(DEFAULT_MAX_SEARCH_RADIUS_MILES)
   .optional();
+
+const connectorRadiusSchema = z.coerce.number().min(0.1).max(CONNECTOR_MAX_RADIUS_MILES).optional();
 
 export const pharmacySearchByZipSchema = z.object({
   zipCode: zipCodeSchema,
@@ -75,6 +78,28 @@ export const pharmacySearchInputSchema = z
       }
     }
   });
+
+export const pharmacyByZipQuerySchema = z.object({
+  zip: zipCodeSchema,
+  radius: connectorRadiusSchema
+});
+
+export const pharmacyByNameQuerySchema = z.object({
+  name: z.string().trim().min(2),
+  zip: zipCodeSchema.optional(),
+  radius: connectorRadiusSchema
+});
+
+export const doctorByZipQuerySchema = z.object({
+  zip: zipCodeSchema,
+  radius: connectorRadiusSchema
+});
+
+export const doctorByNameQuerySchema = z.object({
+  name: z.string().trim().min(2),
+  zip: zipCodeSchema.optional(),
+  radius: connectorRadiusSchema
+});
 
 export const adminLoginSchema = z.object({
   email: z.string().email(),

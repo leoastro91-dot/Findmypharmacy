@@ -1,4 +1,4 @@
-import {
+﻿import {
   PharmacyDetailDto,
   SearchPharmaciesRequestDto,
   SearchPharmaciesResponseDto
@@ -35,12 +35,18 @@ interface CacheKeyInput {
   latitude: number;
   longitude: number;
   radiusMiles: number;
+  name?: string;
 }
 
 const CACHE_TTL_MINUTES = 10;
 const SEARCH_COORDINATE_PRECISION = 3;
 const SEARCH_RADIUS_PRECISION = 0;
 const DATA_QUALITY_FIELDS = 3;
+
+const DEFAULT_NAME_SEARCH_CENTER = {
+  latitude: 39.8283,
+  longitude: -98.5795
+} as const;
 
 const US_BOUNDS = {
   minLatitude: 24.396308,
@@ -64,7 +70,8 @@ const toCacheKey = (input: CacheKeyInput): string => {
     input.zipCode ?? '-',
     input.latitude.toFixed(SEARCH_COORDINATE_PRECISION),
     input.longitude.toFixed(SEARCH_COORDINATE_PRECISION),
-    input.radiusMiles.toFixed(SEARCH_RADIUS_PRECISION)
+    input.radiusMiles.toFixed(SEARCH_RADIUS_PRECISION),
+    input.name?.toLowerCase().trim() ?? '-'
   ].join(':');
 };
 
@@ -96,35 +103,110 @@ export class FindPharmaciesService {
       radiusMiles: effectiveRadius
     });
 
-    const cached = await this.deps.cacheRepository.getByKey(cacheKey);
+    const cached = await this.deps.cacheRepository.getByKey<PharmacySearchCandidate[]>(cacheKey);
     if (cached) {
       return this.toSearchResponse(input, coordinates, cached.slice(0, settings.maxResults), settings);
     }
 
-    const [pharmacies, sponsoredMap] = await Promise.all([
-      this.deps.provider.searchNearby(coordinates, effectiveRadius),
-      this.deps.sponsoredRepository.getSponsoredMap()
-    ]);
-
-    const rankedCandidates = pharmacies.map((pharmacy) =>
-      this.toRankedCandidate({
-        pharmacy,
-        coordinates,
-        settings,
-        sponsorEntry: sponsoredMap.get(pharmacy.id)
-      })
-    );
-
-    const ranked = this.deps.rankingEngine
-      .sort(rankedCandidates, {
-        defaultSortOrder: settings.defaultSortOrder,
-        tieBreakerRule: settings.tieBreakerRule
-      })
-      .slice(0, settings.maxResults);
+    let pharmacies: Pharmacy[];
+    try {
+      pharmacies = await this.deps.provider.searchNearby(coordinates, effectiveRadius);
+    } catch (error) {
+      throw new AppError(APP_ERROR_CODES.providerError, error instanceof Error ? error.message : 'Provider failure');
+    }
+    const ranked = await this.rankPharmacies(pharmacies, coordinates, settings);
 
     await this.persistSearchResult(cacheKey, input, coordinates, ranked, settings);
 
     return this.toSearchResponse(input, coordinates, ranked, settings);
+  }
+
+  public async searchByName(input: {
+    name: string;
+    zipCode?: string;
+    radiusMiles?: number;
+  }): Promise<SearchPharmaciesResponseDto> {
+    const settings = await this.deps.platformSettingsRepository.getSettings();
+
+    const normalizedName = input.name.trim();
+    const normalizedZip = input.zipCode ? normalizeZip(input.zipCode) : undefined;
+    const queryType: SearchPharmaciesRequestDto['queryType'] = normalizedZip ? 'zip' : 'coords';
+
+    const coordinates = normalizedZip
+      ? await this.resolveSearchCoordinates({
+          queryType: 'zip',
+          zipCode: normalizedZip
+        })
+      : DEFAULT_NAME_SEARCH_CENTER;
+
+    this.assertCoordinatesAreAllowed(queryType, coordinates, settings);
+
+    const effectiveRadius = this.resolveSearchRadius(
+      {
+        queryType,
+        zipCode: normalizedZip,
+        coordinates,
+        radiusMiles: input.radiusMiles
+      },
+      settings
+    );
+
+    const cacheKey = toCacheKey({
+      queryType,
+      zipCode: normalizedZip,
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude,
+      radiusMiles: effectiveRadius,
+      name: normalizedName
+    });
+
+    const cached = await this.deps.cacheRepository.getByKey<PharmacySearchCandidate[]>(cacheKey);
+    if (cached) {
+      return this.toSearchResponse(
+        {
+          queryType,
+          zipCode: normalizedZip,
+          coordinates,
+          radiusMiles: effectiveRadius
+        },
+        coordinates,
+        cached.slice(0, settings.maxResults),
+        settings
+      );
+    }
+
+    let pharmacies: Pharmacy[];
+    try {
+      pharmacies = await this.deps.provider.searchByName(normalizedName, coordinates, effectiveRadius);
+    } catch (error) {
+      throw new AppError(APP_ERROR_CODES.providerError, error instanceof Error ? error.message : 'Provider failure');
+    }
+    const ranked = await this.rankPharmacies(pharmacies, coordinates, settings);
+
+    await this.persistSearchResult(
+      cacheKey,
+      {
+        queryType,
+        zipCode: normalizedZip,
+        coordinates,
+        radiusMiles: effectiveRadius
+      },
+      coordinates,
+      ranked,
+      settings
+    );
+
+    return this.toSearchResponse(
+      {
+        queryType,
+        zipCode: normalizedZip,
+        coordinates,
+        radiusMiles: effectiveRadius
+      },
+      coordinates,
+      ranked,
+      settings
+    );
   }
 
   public async getDetail(id: string): Promise<PharmacyDetailDto | null> {
@@ -212,6 +294,30 @@ export class FindPharmaciesService {
       dataQualityWeight: settings.dataQualityWeight,
       sponsorInfluenceRadius: settings.sponsorInfluenceRadius
     };
+  }
+
+  private async rankPharmacies(
+    pharmacies: Pharmacy[],
+    coordinates: Coordinates,
+    settings: PlatformSettings
+  ): Promise<PharmacySearchCandidate[]> {
+    const sponsoredMap = await this.deps.sponsoredRepository.getSponsoredMap();
+
+    const rankedCandidates = pharmacies.map((pharmacy) =>
+      this.toRankedCandidate({
+        pharmacy,
+        coordinates,
+        settings,
+        sponsorEntry: sponsoredMap.get(pharmacy.id)
+      })
+    );
+
+    return this.deps.rankingEngine
+      .sort(rankedCandidates, {
+        defaultSortOrder: settings.defaultSortOrder,
+        tieBreakerRule: settings.tieBreakerRule
+      })
+      .slice(0, settings.maxResults);
   }
 
   private toRankedCandidate(input: {
@@ -304,3 +410,5 @@ export class FindPharmaciesService {
     };
   }
 }
+
+

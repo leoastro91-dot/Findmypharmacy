@@ -19,7 +19,9 @@
       'Start by ZIP code or location. FindMyPharmacy ranks results by proximity, quality, and transparent sponsored priority.',
     cta: 'Start searching',
     phase2: 'Medications module coming soon',
-    phase3: 'Doctors module coming soon'
+    phase3: 'Search registered doctors by ZIP code or name using public data.',
+    doctorsReady: 'Available',
+    doctorsCta: 'Open module'
   },
   search: {
     zipLabel: 'ZIP code',
@@ -29,6 +31,7 @@
     geolocationLoading: 'Locating your position...',
     noResults: 'No pharmacies were found for this search.',
     invalidZip: 'Please enter a valid U.S. ZIP code.',
+    zipNotFound: 'We could not find data for that ZIP code right now.',
     geoError: 'We could not access your location. You can search by ZIP code instead.',
     searchTypeDisabled: 'This search mode is currently disabled by platform settings.',
     outsideUsGeo: 'Your location is outside supported U.S. geography.',
@@ -47,7 +50,8 @@
     distance: 'Distance',
     distanceUnit: 'mi',
     source: 'Data source',
-    fallbackTip: 'If location fails, switch to ZIP search.'
+    fallbackTip: 'If location fails, switch to ZIP search.',
+    mapAlt: 'Map with pharmacy markers'
   },
   pharmacyDetail: {
     title: 'Pharmacy details',
@@ -126,7 +130,29 @@
     authApiKey: 'API Key',
     authToken: 'Token'
   },
-  future: {
+  doctors: {
+    title: 'Find Registered Doctors',
+    subtitle: 'Search doctors by ZIP code or name using NPPES public registry data.',
+    apiKeyLabel: 'API key',
+    modeZip: 'By ZIP',
+    modeName: 'By name',
+    zipLabel: 'ZIP code',
+    zipPlaceholder: 'Enter a U.S. ZIP code',
+    radiusLabel: 'Radius (miles)',
+    nameLabel: 'Doctor name',
+    namePlaceholder: 'Example: John Smith',
+    optionalZipLabel: 'ZIP code (optional)',
+    search: 'Search doctors',
+    searching: 'Searching doctors...',
+    empty: 'No doctors found for this query.',
+    source: 'Source',
+    distance: 'Distance',
+    distanceUnit: 'mi',
+    invalidInput: 'Please check your search values.',
+    authRequired: 'A valid API key is required to query doctor connectors.',
+    providerError: 'Doctor provider request failed. Please try again.',
+    zipcodeNotFound: 'ZIP code could not be geocoded.'
+  },  future: {
     comingSoon: 'Coming soon',
     medicationsDescription:
       'This module will provide structured U.S. medication information from trusted official sources.',
@@ -141,6 +167,12 @@
     no: 'No'
   }
 } as const;
+
+
+
+
+
+
 
 
 

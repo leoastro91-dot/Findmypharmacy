@@ -32,11 +32,16 @@ export default function HomePage() {
           </Link>
         </article>
 
-        <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">{translate('nav.doctors')}</h2>
+        <article className="rounded-xl border border-teal-200 bg-teal-50/40 p-5 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-slate-900">{translate('nav.doctors')}</h2>
+            <span className="rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-800">
+              {translate('home.doctorsReady')}
+            </span>
+          </div>
           <p className="mt-2 text-sm text-slate-600">{translate('home.phase3')}</p>
           <Link href="/doctors" className="mt-4 inline-block text-sm font-semibold text-teal-700">
-            {translate('future.comingSoon')}
+            {translate('home.doctorsCta')}
           </Link>
         </article>
       </section>

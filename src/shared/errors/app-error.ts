@@ -1,4 +1,4 @@
-export const APP_ERROR_CODES = {
+﻿export const APP_ERROR_CODES = {
   invalidInput: 'INVALID_INPUT',
   unauthorized: 'UNAUTHORIZED',
   notFound: 'NOT_FOUND',
@@ -6,6 +6,8 @@ export const APP_ERROR_CODES = {
   searchTypeDisabled: 'SEARCH_TYPE_DISABLED',
   outsideUsGeo: 'OUTSIDE_US_GEO',
   pharmacyNotFound: 'PHARMACY_NOT_FOUND',
+  doctorNotFound: 'DOCTOR_NOT_FOUND',
+  providerError: 'PROVIDER_ERROR',
   rankingWeightsMustSumToOne: 'RANKING_WEIGHTS_MUST_SUM_TO_ONE'
 } as const;
 

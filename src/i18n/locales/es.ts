@@ -19,7 +19,9 @@
       'Comienza por ZIP o ubicación. FindMyPharmacy ordena por cercanía, calidad y prioridad patrocinada transparente.',
     cta: 'Comenzar búsqueda',
     phase2: 'Módulo de medicamentos próximamente',
-    phase3: 'Módulo de médicos próximamente'
+    phase3: 'Consulta médicos registrados por ZIP o nombre con datos públicos.',
+    doctorsReady: 'Disponible',
+    doctorsCta: 'Abrir módulo'
   },
   search: {
     zipLabel: 'Código ZIP',
@@ -29,6 +31,7 @@
     geolocationLoading: 'Obteniendo tu ubicación...',
     noResults: 'No se encontraron farmacias para esta búsqueda.',
     invalidZip: 'Ingresa un código ZIP válido de Estados Unidos.',
+    zipNotFound: 'No se pudo encontrar información para ese ZIP en este momento.',
     geoError: 'No se pudo acceder a tu ubicación. Puedes buscar por ZIP.',
     searchTypeDisabled: 'Este modo de búsqueda está deshabilitado en la configuración.',
     outsideUsGeo: 'Tu ubicación está fuera de la geografía soportada de Estados Unidos.',
@@ -47,7 +50,8 @@
     distance: 'Distancia',
     distanceUnit: 'mi',
     source: 'Fuente de datos',
-    fallbackTip: 'Si falla la ubicación, cambia a búsqueda por ZIP.'
+    fallbackTip: 'Si falla la ubicación, cambia a búsqueda por ZIP.',
+    mapAlt: 'Mapa con marcadores de farmacias'
   },
   pharmacyDetail: {
     title: 'Detalle de farmacia',
@@ -126,7 +130,29 @@
     authApiKey: 'API Key',
     authToken: 'Token'
   },
-  future: {
+  doctors: {
+    title: 'Buscar médicos registrados',
+    subtitle: 'Busca médicos por código ZIP o nombre usando datos públicos de NPPES.',
+    apiKeyLabel: 'API key',
+    modeZip: 'Por ZIP',
+    modeName: 'Por nombre',
+    zipLabel: 'Código ZIP',
+    zipPlaceholder: 'Ingresa un ZIP de Estados Unidos',
+    radiusLabel: 'Radio (millas)',
+    nameLabel: 'Nombre del médico',
+    namePlaceholder: 'Ejemplo: John Smith',
+    optionalZipLabel: 'Código ZIP (opcional)',
+    search: 'Buscar médicos',
+    searching: 'Buscando médicos...',
+    empty: 'No se encontraron médicos para esta búsqueda.',
+    source: 'Fuente',
+    distance: 'Distancia',
+    distanceUnit: 'mi',
+    invalidInput: 'Verifica los valores ingresados.',
+    authRequired: 'Se requiere una API key válida para consultar conectores de médicos.',
+    providerError: 'Falló la consulta al proveedor de médicos. Intenta nuevamente.',
+    zipcodeNotFound: 'No se pudo geocodificar el código ZIP.'
+  },  future: {
     comingSoon: 'Próximamente',
     medicationsDescription:
       'Este módulo ofrecerá información estructurada de medicamentos en EE. UU. usando fuentes oficiales confiables.',
@@ -141,6 +167,12 @@
     no: 'No'
   }
 } as const;
+
+
+
+
+
+
 
 
 

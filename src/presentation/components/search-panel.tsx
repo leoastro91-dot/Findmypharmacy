@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { FormEvent, useState } from 'react';
 
@@ -8,13 +8,17 @@ import { SEARCH_ERROR_CODES, SearchErrorCode, useSearchStore } from '@/presentat
 const ZIP_REGEX = /^\d{5}$/;
 const SEARCH_ERROR_TRANSLATION_KEYS: Record<SearchErrorCode, string> = {
   [SEARCH_ERROR_CODES.invalidZip]: 'search.invalidZip',
-  [SEARCH_ERROR_CODES.zipNotFound]: 'search.invalidZip',
+  [SEARCH_ERROR_CODES.zipNotFound]: 'search.zipNotFound',
   [SEARCH_ERROR_CODES.searchTypeDisabled]: 'search.searchTypeDisabled',
   [SEARCH_ERROR_CODES.outsideUsGeo]: 'search.outsideUsGeo',
   [SEARCH_ERROR_CODES.geolocationNotSupported]: 'search.geoError',
   [SEARCH_ERROR_CODES.locationPermissionDenied]: 'search.locationPermissionDenied',
   [SEARCH_ERROR_CODES.locationUnavailable]: 'search.locationUnavailable',
   [SEARCH_ERROR_CODES.searchFailed]: 'search.unexpectedError'
+};
+
+const normalizeZipInput = (value: string): string => {
+  return value.replace(/\D/g, '').slice(0, 5);
 };
 
 export const SearchPanel = () => {
@@ -31,12 +35,17 @@ export const SearchPanel = () => {
   const onZipSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!ZIP_REGEX.test(queryZip)) {
+    const formData = new FormData(event.currentTarget);
+    const submittedZip = String(formData.get('zipCode') ?? '');
+    const normalizedZip = normalizeZipInput(submittedZip || queryZip);
+    setQueryZip(normalizedZip);
+
+    if (!ZIP_REGEX.test(normalizedZip)) {
       setErrorCode(SEARCH_ERROR_CODES.invalidZip);
       return;
     }
 
-    await searchByZip(queryZip);
+    await searchByZip(normalizedZip);
   };
 
   const onUseLocation = async () => {
@@ -79,8 +88,9 @@ export const SearchPanel = () => {
           {translate('search.zipLabel')}
           <input
             id="zipCodeInput"
+            name="zipCode"
             value={queryZip}
-            onChange={(event) => setQueryZip(event.target.value)}
+            onChange={(event) => setQueryZip(normalizeZipInput(event.target.value))}
             placeholder={translate('search.zipPlaceholder')}
             className="h-11 rounded-lg border border-slate-300 px-3 text-slate-900 outline-none ring-offset-2 focus:border-teal-600 focus:ring-2 focus:ring-teal-200"
             maxLength={5}

@@ -1,6 +1,4 @@
-﻿import { PharmacySearchCandidate } from '@/domain/entities/pharmacy';
-
-export interface SearchCacheRepository {
-  getByKey: (cacheKey: string) => Promise<PharmacySearchCandidate[] | null>;
-  save: (cacheKey: string, payload: PharmacySearchCandidate[], ttlMinutes: number) => Promise<void>;
+﻿export interface SearchCacheRepository {
+  getByKey: <T>(cacheKey: string) => Promise<T | null>;
+  save: <T>(cacheKey: string, payload: T, ttlMinutes: number) => Promise<void>;
 }

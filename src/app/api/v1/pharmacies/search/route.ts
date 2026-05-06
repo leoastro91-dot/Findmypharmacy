@@ -44,6 +44,10 @@ export const POST = async (request: NextRequest) => {
         return apiError('Coordinates are outside supported U.S. geography.', 'OUTSIDE_US_GEO', 400, requestId);
       }
 
+      if (isAppError(error, APP_ERROR_CODES.providerError)) {
+        return apiError('Provider request failed.', 'PROVIDER_ERROR', 502, requestId);
+      }
+
       throw error;
     }
   });
